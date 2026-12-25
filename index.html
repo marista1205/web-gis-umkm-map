@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Web GIS Pemetaan Sentra UMKM Kuliner Kota Surabaya">
+  <title>UMKM MAP | Pemetaan UMKM Surabaya</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">U</div>
+        <div><strong>UMKM<span>MAP</span></strong><small>WEB GIS • SURABAYA</small></div>
+      </div>
+      <div class="side-label">MENU UTAMA</div>
+      <button class="nav-item active" id="navMap"><span>⌖</span> Peta Persebaran</button>
+      <button class="nav-item" id="navLayout"><span>▤</span> Layout & Export</button>
+      <div class="side-label space-top">FILTER KATEGORI</div>
+      <label class="filter-row"><input type="checkbox" class="category-filter" value="Kuliner" checked><i class="dot orange"></i> Kuliner <b id="countKuliner">0</b></label>
+      <label class="filter-row"><input type="checkbox" class="category-filter" value="Minuman" checked><i class="dot blue"></i> Minuman <b id="countMinuman">0</b></label>
+      <label class="filter-row"><input type="checkbox" class="category-filter" value="Sentra UMKM" checked><i class="dot green"></i> Sentra UMKM <b id="countSentra">0</b></label>
+      <div class="side-note"><strong>Informasi peta</strong><p>Data contoh lokasi sentra kuliner/UMKM di Surabaya. Periksa kembali koordinat dan status operasional sebelum digunakan sebagai data survei resmi.</p></div>
+      <div class="sidebar-footer">Dibuat untuk praktikum Geographic Information System</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">GEOGRAPHIC INFORMATION SYSTEM</div><h1>Pemetaan UMKM Kota Surabaya</h1><p>Jelajahi dan kelola persebaran sentra usaha mikro.</p></div>
+        <div class="top-actions"><span class="live"><i></i> Peta interaktif</span><button class="btn btn-primary" id="addModeBtn">＋ Tambah lokasi</button></div>
+      </header>
+
+      <section class="stats">
+        <article class="stat-card"><div class="stat-icon green-bg">⌖</div><div><small>Total lokasi</small><strong id="totalLocations">0</strong><span>Lokasi terdata</span></div></article>
+        <article class="stat-card"><div class="stat-icon orange-bg">▦</div><div><small>Sentra UMKM</small><strong id="totalSentra">0</strong><span>Pusat kuliner</span></div></article>
+        <article class="stat-card"><div class="stat-icon blue-bg">⌁</div><div><small>Kecamatan</small><strong>8+</strong><span>Cakupan wilayah</span></div></article>
+        <article class="stat-card"><div class="stat-icon purple-bg">◷</div><div><small>Pembaruan</small><strong>2026</strong><span>Dataset demonstrasi</span></div></article>
+      </section>
+
+      <section class="workspace">
+        <div class="map-panel">
+          <div class="panel-heading"><div><h2>Peta persebaran lokasi</h2><p>Kota Surabaya, Jawa Timur</p></div>
+            <select id="baseLayer" aria-label="Jenis peta"><option value="osm">OpenStreetMap</option><option value="hot">Humanitarian</option></select>
+          </div>
+          <div id="map"></div>
+          <div class="map-tools"><button id="zoomSurabaya" title="Fokus Surabaya">⌖ Fokus kota</button><button id="routeBtn" title="Tampilkan garis rute">⌁ Tampilkan garis</button><button id="areaBtn" title="Tampilkan area ilustrasi">▱ Tampilkan area</button></div>
+          <div class="map-caption">© OpenStreetMap contributors · Koordinat lokasi pada dataset awal bersifat perkiraan.</div>
+        </div>
+        <aside class="detail-panel">
+          <div class="panel-heading"><div><h2>Daftar lokasi</h2><p>Pilih lokasi untuk melihat detail</p></div><span class="mini-count" id="visibleCount">0</span></div>
+          <div class="search-box"><span>⌕</span><input id="searchInput" placeholder="Cari nama atau kecamatan..."></div>
+          <div id="locationList" class="location-list"></div>
+          <div class="detail-actions"><button class="btn btn-outline" id="drawLineBtn">＋ Gambar garis</button><button class="btn btn-outline" id="drawAreaBtn">＋ Gambar area</button></div>
+        </aside>
+      </section>
+
+      <section class="export-section" id="exportSection">
+        <div class="export-heading"><div><div class="eyebrow">CARTOGRAPHIC LAYOUT</div><h2>Layout peta & hasil ekspor</h2><p>Atur identitas peta, lalu unduh layout dalam JPG atau PDF.</p></div><span class="ready-tag">● Siap diekspor</span></div>
+        <div class="layout-card" id="printLayout">
+          <div class="layout-header"><div><div class="layout-kicker">PETA TEMATIK • WEB GIS</div><h2>PETA PERSEBARAN UMKM KOTA SURABAYA</h2><p>Persebaran sentra kuliner dan usaha mikro di wilayah Kota Surabaya, Jawa Timur</p></div><div class="north">↑<small>UTARA</small></div></div>
+          <div class="layout-map-wrap"><div id="layoutMap"></div><div class="map-stamp">SURABAYA<br><small>JAWA TIMUR</small></div></div>
+          <div class="layout-info">
+            <div class="legend"><h3>LEGENDA</h3><p><i class="dot orange"></i> Kuliner</p><p><i class="dot blue"></i> Minuman</p><p><i class="dot green"></i> Sentra UMKM</p><p><span class="line-key"></span> Jalur penghubung</p><p><span class="area-key"></span> Area ilustrasi</p></div>
+            <div class="map-description"><h3>KETERANGAN PETA</h3><p>Peta menampilkan contoh persebaran sentra kuliner dan lokasi usaha mikro di beberapa kecamatan Kota Surabaya. Marker dapat dipilih untuk melihat informasi lokasi.</p><p><strong>Sumber data:</strong> OpenStreetMap dan referensi publik lokasi SWK/UMKM Kota Surabaya. Koordinat awal merupakan pendekatan untuk demonstrasi dan perlu verifikasi lapangan.</p></div>
+            <div class="map-meta"><h3>INFORMASI</h3><p><strong>Proyeksi:</strong> WGS 84</p><p><strong>Skala:</strong> Dinamis (mengikuti zoom)</p><p><strong>Tanggal:</strong> <span id="exportDate"></span></p><p><strong>Pembuat:</strong> <span id="authorLabel">Nama Mahasiswa</span></p><p><strong>NIM:</strong> <span id="nimLabel">Isi NIM</span></p></div>
+          </div>
+          <div class="layout-footer"><span>UMKM MAP • GIS PRAKTIKUM</span><span>Data peta © OpenStreetMap contributors</span><span>↑ N</span></div>
+        </div>
+        <div class="export-controls">
+          <div class="identity-fields"><label>Nama pembuat<input id="authorInput" placeholder="Masukkan nama"></label><label>NIM<input id="nimInput" placeholder="Masukkan NIM"></label></div>
+          <div class="export-buttons"><button class="btn btn-primary" id="exportJpg">⇩ Export JPG</button><button class="btn btn-dark" id="exportPdf">⇩ Export PDF</button></div>
+        </div>
+      </section>
+      <footer class="footer">UMKM MAP © 2026 · Dibangun dengan Leaflet.js & OpenStreetMap</footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="locationModal">
+    <form class="modal" id="locationForm">
+      <div class="modal-head"><div><div class="eyebrow">DATA LOKASI</div><h2 id="modalTitle">Tambah lokasi UMKM</h2></div><button type="button" class="close-btn" id="closeModal">×</button></div>
+      <input type="hidden" id="locationId">
+      <label>Nama lokasi<input id="locName" required placeholder="Contoh: Sentra Kuliner"></label>
+      <label>Alamat<input id="locAddress" required placeholder="Alamat lengkap"></label>
+      <div class="form-grid"><label>Kecamatan<input id="locDistrict" required placeholder="Kecamatan"></label><label>Kategori<select id="locCategory"><option>Kuliner</option><option>Minuman</option><option>Sentra UMKM</option></select></label></div>
+      <div class="form-grid"><label>Latitude<input id="locLat" type="number" step="any" required></label><label>Longitude<input id="locLng" type="number" step="any" required></label></div>
+      <label>Deskripsi<textarea id="locDesc" rows="3" placeholder="Informasi singkat lokasi"></textarea></label>
+      <div class="modal-actions"><button type="button" class="btn btn-outline" id="cancelModal">Batal</button><button class="btn btn-primary" type="submit">Simpan lokasi</button></div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>
